@@ -234,35 +234,73 @@ export default function App() {
   const [infoOpen, setInfoOpen] = useState(false);
   const [isIntroDismissed, setIsIntroDismissed] = useState(false);
 
-  // Collective Archive State
+  // Collective Archive State (with internal createdAt timestamps)
   const [userMemoryText, setUserMemoryText] = useState('');
-  const [collectiveMemories, setCollectiveMemories] = useState<{ id: string; text: string; date: string }[]>(() => {
-    const saved = localStorage.getItem('ausente_collective_memories');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        // ignore
-      }
-    }
-    return [
+  const [collectiveMemories, setCollectiveMemories] = useState<{ id: string; text: string; createdAt: string }[]>(() => {
+    const MS_PER_DAY = 86400000;
+    const now = Date.now();
+    const defaultMemories = [
       {
         id: '1',
         text: 'En mi casa tampoco hay fotos de casamiento. Solo una cuchara de plata grabada con iniciales que nadie sabe de quién son. Mi abuela decía que venía de Salto.',
-        date: 'Hace un día'
+        createdAt: new Date(now - 196 * MS_PER_DAY).toISOString()
       },
       {
         id: '2',
-        text: 'Heredé los ojos almendrados y el silencio largo de las tardes calurosas de Tacuarembó. Mamá me enseñó que cuando no hay papeles, el canto de los pájaros de monte cuenta la historia.',
-        date: 'Hace 3 días'
+        text: 'Mis rasgos nunca se sintieron diferentes, ni tenía tanta comparación, pero al ver fotos familiares, y recuerdos orales, me di cuenta de mis orígenes y la virtud de poder reconocer a los pueblos originarios en mí.',
+        createdAt: new Date(now - 203 * MS_PER_DAY).toISOString()
       },
       {
         id: '3',
         text: 'Encontramos un manuscrito detrás de un marco viejo en la casa de Bella Unión. Solo decía: "No te olvides de cruzar el río". No tenía firma ni remitente.',
-        date: 'Hace una semana'
+        createdAt: new Date(now - 214 * MS_PER_DAY).toISOString()
       }
     ];
+
+    const savedV2 = localStorage.getItem('ausente_collective_memories_v2');
+    if (savedV2) {
+      try {
+        const parsed = JSON.parse(savedV2);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    // Preserve any user-submitted custom memories from earlier storage version
+    const legacySaved = localStorage.getItem('ausente_collective_memories');
+    let customLegacy: { id: string; text: string; createdAt: string }[] = [];
+    if (legacySaved) {
+      try {
+        const parsedLegacy = JSON.parse(legacySaved);
+        if (Array.isArray(parsedLegacy)) {
+          customLegacy = parsedLegacy
+            .filter((item: { id?: string }) => item?.id && !['1', '2', '3'].includes(item.id))
+            .map((item: { id: string; text: string; createdAt?: string }) => ({
+              id: item.id,
+              text: item.text,
+              createdAt: item.createdAt || new Date(Number(item.id) || now).toISOString()
+            }));
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    const initial = [...customLegacy, ...defaultMemories];
+    localStorage.setItem('ausente_collective_memories_v2', JSON.stringify(initial));
+    return initial;
   });
+
+  const formatMemoryAge = (createdAt: string) => {
+    const diffMs = Date.now() - new Date(createdAt).getTime();
+    const diffDays = Math.max(0, Math.floor(diffMs / 86400000));
+    if (diffDays === 0) return 'Hoy';
+    if (diffDays === 1) return 'Hace 1 día';
+    return `Hace ${diffDays} días`;
+  };
 
   const handleAddMemory = (e: FormEvent) => {
     e.preventDefault();
@@ -270,11 +308,11 @@ export default function App() {
     const newMemory = {
       id: Date.now().toString(),
       text: userMemoryText.trim(),
-      date: 'Ahora'
+      createdAt: new Date().toISOString()
     };
     const updated = [newMemory, ...collectiveMemories];
     setCollectiveMemories(updated);
-    localStorage.setItem('ausente_collective_memories', JSON.stringify(updated));
+    localStorage.setItem('ausente_collective_memories_v2', JSON.stringify(updated));
     setUserMemoryText('');
     
     // Play sound on submit
@@ -1119,10 +1157,43 @@ export default function App() {
           <div className="h-10"></div> {/* Spacer */}
           
           <div className="my-auto">
-            {/* Home Page Title with normal styles in uppercase */}
-            <h1 className="font-sans font-bold uppercase tracking-tight text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-tight text-charcoal mb-6 select-none">
-              Mi quillapí
-            </h1>
+            {/* Home Page Title with editorial personality & stitched red-thread detail */}
+            <div className="relative inline-block mb-6 select-none">
+              <h1 className="font-display uppercase text-charcoal flex flex-col items-start">
+                <span className="flex items-center gap-4 text-2xl sm:text-3xl md:text-4xl font-light tracking-[0.28em] text-charcoal/70 mb-1">
+                  <span>Mi</span>
+                  <span className="inline-block w-14 sm:w-20 border-t-2 border-dashed border-redthread/70" />
+                </span>
+                <span className="relative inline-block font-extrabold tracking-[-0.045em] text-6xl sm:text-7xl md:text-8xl lg:text-[8.5rem] leading-[0.88]">
+                  Quillap<span className="text-redthread">í</span>
+                  <svg
+                    className="w-full h-6 mt-2 overflow-visible pointer-events-none"
+                    viewBox="0 0 420 24"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M 2,14 Q 95,4 205,13 T 404,10"
+                      fill="none"
+                      stroke="var(--color-redthread)"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeDasharray="6 5"
+                      className="animate-stitch"
+                      opacity="0.85"
+                    />
+                    <path
+                      d="M 408,5 L 416,15 M 416,5 L 408,15"
+                      fill="none"
+                      stroke="var(--color-redthread)"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      opacity="0.9"
+                    />
+                  </svg>
+                </span>
+              </h1>
+            </div>
             
             {/* Required subtext phrase */}
             <p className="font-sans font-bold tracking-tight text-xl sm:text-2xl md:text-3xl lg:text-4xl text-charcoal/90 leading-tight max-w-4xl my-10">
@@ -1557,7 +1628,7 @@ export default function App() {
                     </p>
                     <div className="flex items-center justify-between text-[7px] font-sans text-charcoal/40 tracking-wider">
                       <span>ORIGEN DOCUMENTADO POR EL AFECTO</span>
-                      <span>{mem.date}</span>
+                      <span>{formatMemoryAge(mem.createdAt)}</span>
                     </div>
                   </div>
                 ))}
@@ -1576,33 +1647,31 @@ export default function App() {
           <div className="h-10"></div>
 
           <div className="my-auto flex flex-col gap-10 max-w-3xl mx-auto">
-            <span className="font-sans text-[9px] tracking-[0.35em] text-ochre uppercase">SUMATORIA DE AUSENCIAS</span>
-            
             <h2 className="font-display font-extrabold tracking-[-0.03em] uppercase text-4xl sm:text-5xl md:text-6xl text-charcoal leading-[0.95] mb-4">
               LO QUE NO FUE ARCHIVADO PERSISTE.
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left mt-8 select-none">
               <div className="p-6 rounded-2xl border border-charcoal/10 bg-parchment shadow-sm">
-                <span className="font-sans text-[8px] tracking-[0.2em] text-ochre uppercase block mb-3 font-bold">TESTIMONIOS</span>
+                <span className="font-sans text-[8px] tracking-[0.2em] text-ochre uppercase block mb-3 font-bold">Otros testimonios</span>
                 <p className="font-sans text-xs text-charcoal/75 leading-relaxed">
                   <strong>"La tierra recuerda antes que el nombre."</strong> Si el fuego consumió la filiación de papel, la savia viva de las hojas oscuras asume el testimonio.
                 </p>
               </div>
               <div className="p-6 rounded-2xl border border-charcoal/10 bg-parchment shadow-sm">
-                <span className="font-sans text-[8px] tracking-[0.2em] text-ochre uppercase block mb-3 font-bold">TESTIMONIOS</span>
+                <span className="font-sans text-[8px] tracking-[0.2em] text-ochre uppercase block mb-3 font-bold">Otros testimonios</span>
                 <p className="font-sans text-xs text-charcoal/75 leading-relaxed">
                   <strong>"Hay memorias que el cuerpo conserva."</strong> Nuestra mancha compartida es un sello celular indestructible que protesta contra el borrado oficial.
                 </p>
               </div>
               <div className="p-6 rounded-2xl border border-charcoal/10 bg-parchment shadow-sm">
-                <span className="font-sans text-[8px] tracking-[0.2em] text-ochre uppercase block mb-3 font-bold">TESTIMONIOS</span>
+                <span className="font-sans text-[8px] tracking-[0.2em] text-ochre uppercase block mb-3 font-bold">Otros testimonios</span>
                 <p className="font-sans text-xs text-charcoal/75 leading-relaxed">
                   <strong>"No heredé un archivo. Heredé fragmentos."</strong> Hilvanar las ausencias para tejer una soberanía de las raíces flotantes.
                 </p>
               </div>
               <div className="p-6 rounded-2xl border border-charcoal/10 bg-parchment shadow-sm">
-                <span className="font-sans text-[8px] tracking-[0.2em] text-ochre uppercase block mb-3 font-bold">TESTIMONIOS</span>
+                <span className="font-sans text-[8px] tracking-[0.2em] text-ochre uppercase block mb-3 font-bold">Otros testimonios</span>
                 <p className="font-sans text-xs text-charcoal/75 leading-relaxed">
                   <strong>"Lo roto puede coserse."</strong> Agujerear la tela, remendar la costura fluvial y remapear la pertenencia de nuestro territorio.
                 </p>
@@ -1615,15 +1684,9 @@ export default function App() {
             
             {/* Title / Header */}
             <div className="w-full text-center max-w-2xl mx-auto mb-16 px-4">
-              <span className="font-sans text-[8px] tracking-[0.3em] text-ochre uppercase block mb-3">
-                [ REGISTRO VIVO: MESA DE HILVÁN ]
-              </span>
-              <h3 className="font-display font-black tracking-tight uppercase text-3xl sm:text-4xl text-charcoal leading-none mb-4">
+              <h3 className="font-display font-black tracking-tight uppercase text-3xl sm:text-4xl text-charcoal leading-none">
                 Mesa de Bordado & Retazos
               </h3>
-              <p className="font-sans italic text-sm md:text-base text-charcoal/70 max-w-lg mx-auto leading-relaxed">
-                "Sobre retratos del cuerpo y hojas recolectadas a orillas del Yí, los hilos rojos se cosen en vivo, desafiando el borrado de nuestra cartografía."
-              </p>
             </div>
 
             {/* Interactive Collage Container (Gusta Studio Tilted Cards Deck) */}
@@ -1707,8 +1770,7 @@ export default function App() {
 
                 {/* Handwritten/Typed Caption */}
                 <div className="pt-4 pb-1 flex flex-col">
-                  <span className="font-sans text-[9px] text-ochre tracking-widest font-bold">[ RETRATO_MARTA_1996 ]</span>
-                  <span className="font-sans italic text-xs text-charcoal/70 mt-1">"Bordando el sol de la tarde"</span>
+                  <span className="font-sans italic text-xs text-charcoal/70">"Bordando el sol de la tarde"</span>
                 </div>
               </motion.div>
 
@@ -1749,8 +1811,7 @@ export default function App() {
                 </svg>
 
                 <div className="pt-4 pb-1 flex flex-col">
-                  <span className="font-sans text-[9px] text-ochre tracking-widest font-bold">[ BOTÁNICA_RECOLECTADA ]</span>
-                  <span className="font-sans italic text-xs text-charcoal/70 mt-1">"Nervaduras del Río Yí"</span>
+                  <span className="font-sans italic text-xs text-charcoal/70">"Nervaduras del Río Yí"</span>
                 </div>
               </motion.div>
 
@@ -1784,8 +1845,7 @@ export default function App() {
                 </svg>
 
                 <div className="pt-3 pb-1 flex flex-col">
-                  <span className="font-sans text-[9px] text-ochre tracking-widest font-bold">[ HILOS_EN_TENSIÓN ]</span>
-                  <span className="font-sans italic text-xs text-charcoal/70 mt-0.5">"Trama de la herencia de sangre"</span>
+                  <span className="font-sans italic text-xs text-charcoal/70">"Trama de la herencia de sangre"</span>
                 </div>
               </motion.div>
 
@@ -1831,89 +1891,14 @@ export default function App() {
                 </svg>
 
                 <div className="pt-4 pb-1 flex flex-col">
-                  <span className="font-sans text-[9px] text-ochre tracking-widest font-bold">[ FLUIDO_GEOGRÁFICO ]</span>
-                  <span className="font-sans italic text-xs text-charcoal/70 mt-1">"Paisaje de Sarandí del Yí"</span>
+                  <span className="font-sans italic text-xs text-charcoal/70">"Paisaje de Sarandí del Yí"</span>
                 </div>
               </motion.div>
 
             </div>
           </div>
 
-          {/* Tejido Cosido de Hojas e Hilos Rojos (Nacida en Sarandí del Yi) */}
-          <div className="w-full max-w-2xl mx-auto my-12 p-8 rounded-3xl border border-redthread/20 bg-parchment/30 relative overflow-hidden flex flex-col items-center justify-center min-h-[320px] select-none">
-            {/* Background SVG drawing blood vessel redes sanguíneas and leaves */}
-            <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 300">
-              {/* Organic capillary network connecting leaves */}
-              <g stroke="var(--color-redthread)" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" fill="none">
-                {/* Main stitched arteries */}
-                <path d="M 50,150 Q 150,80 300,150 T 550,150" strokeDasharray="3 3" />
-                <path d="M 120,50 Q 300,120 480,50" strokeDasharray="4 2" />
-                <path d="M 150,250 Q 300,180 450,250" strokeDasharray="4 2" />
-                
-                {/* Branching capillaries (redes sanguíneas) */}
-                <path d="M 300,150 c -10,-15 -30,-30 -40,-60 c 15,10 25,30 40,60 z" fill="var(--color-redthread)" fillOpacity="0.05" />
-                <path d="M 300,150 c 10,-15 30,-30 40,-60 c -15,10 -25,30 -40,60 z" fill="var(--color-redthread)" fillOpacity="0.05" />
-                
-                <path d="M 150,110 c -15,-5 -35,5 -40,20 c 10,-5 25,-10 40,-20 z" fill="var(--color-redthread)" fillOpacity="0.05" />
-                <path d="M 450,110 c 15,-5 35,5 40,20 c -10,-5 -25,-10 -40,-20 z" fill="var(--color-redthread)" fillOpacity="0.05" />
-
-                {/* Fine red thread lines branching off (capillaries) */}
-                <path d="M 300,150 L 280,110 M 280,110 L 295,95 M 280,110 L 260,105" strokeWidth="0.75" />
-                <path d="M 300,150 L 320,110 M 320,110 L 305,95 M 320,110 L 340,105" strokeWidth="0.75" />
-                <path d="M 300,150 L 310,190 M 310,190 L 295,205 M 310,190 L 330,200" strokeWidth="0.75" />
-                <path d="M 300,150 L 290,190 M 290,190 L 305,205 M 290,190 L 270,200" strokeWidth="0.75" />
-                
-                {/* Thread stitches going into "leaves" at ends */}
-                <circle cx="50" cy="150" r="3" fill="var(--color-redthread)" />
-                <circle cx="550" cy="150" r="3" fill="var(--color-redthread)" />
-                <circle cx="120" cy="50" r="3" fill="var(--color-redthread)" />
-                <circle cx="480" cy="50" r="3" fill="var(--color-redthread)" />
-                <circle cx="150" cy="250" r="3" fill="var(--color-redthread)" />
-                <circle cx="450" cy="250" r="3" fill="var(--color-redthread)" />
-                
-                {/* Connectors with cross stitches (X shape) */}
-                <path d="M 295,145 L 305,155 M 305,145 L 295,155" strokeWidth="2" />
-                <path d="M 145,105 L 155,115 M 155,105 L 145,115" strokeWidth="2" />
-                <path d="M 445,105 L 455,115 M 455,105 L 445,115" strokeWidth="2" />
-              </g>
-
-              {/* Faded leaf shapes outline - simulating embroidered leaves in parchment */}
-              <g stroke="var(--color-clay)" strokeWidth="1.2" strokeOpacity="0.18" fill="none">
-                {/* Central leaf */}
-                <path d="M 300,220 C 240,180 240,120 300,80 C 360,120 360,180 300,220" />
-                <path d="M 300,80 L 300,220" strokeDasharray="2 2" />
-                {/* Left leaf */}
-                <path d="M 150,180 C 90,140 90,80 150,40 C 210,80 210,140 150,180" transform="rotate(-15 150 110)" />
-                {/* Right leaf */}
-                <path d="M 450,180 C 390,140 390,80 450,40 C 510,80 510,140 450,180" transform="rotate(15 450 110)" />
-              </g>
-            </svg>
-
-            {/* Embroidered Text in Center */}
-            <div className="relative z-10 text-center flex flex-col items-center gap-2">
-              <span className="font-sans text-[7px] tracking-[0.3em] text-ochre/70 uppercase">LA SELLO DE PIGMENTACIÓN GEOGRÁFICA</span>
-              
-              <div className="relative px-6 py-4 flex items-center justify-center">
-                {/* Beautiful custom embroidery effect on text */}
-                <span className="font-sans italic text-3xl sm:text-4xl md:text-5xl text-redthread tracking-wide select-none filter drop-shadow-[0_0_2px_rgba(156,42,42,0.35)]">
-                  nacida en Sarandí del Yi
-                </span>
-                
-                {/* Red thread stich outline surrounding the text */}
-                <div className="absolute inset-0 border border-dashed border-redthread/30 rounded-2xl pointer-events-none" />
-              </div>
-
-              <span className="font-sans text-[8px] tracking-[0.2em] text-charcoal/50 uppercase mt-2">
-                [ REGISTRO FLUVIO-MATERNO / URUGUAY ]
-              </span>
-            </div>
-          </div>
-
           <div className="pt-10 border-t border-charcoal/10 text-center flex flex-col items-center gap-4">
-            <div className="flex gap-2.5 items-center">
-              <div className="w-2 h-2 rounded-full bg-ochre animate-ping" />
-              <span className="font-sans text-[8px] tracking-[0.3em] text-ochre uppercase">FIN DE LA INSTALACIÓN DIGITAL</span>
-            </div>
             <button 
               onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); triggerChime(); }}
               onMouseEnter={() => { setIsCursorHovered(true); setCursorLabel('Reiniciar'); }}
