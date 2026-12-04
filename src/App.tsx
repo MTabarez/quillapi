@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 
 import leafSecond from './assets/images/leaf_second_1782754521406.jpg';
-import leafThird from './assets/images/leaf_third_1782754536236.jpg';
 
 // Register GSAP ScrollTrigger plugin
 gsap.registerPlugin(ScrollTrigger);
@@ -1158,7 +1157,7 @@ export default function App() {
           
           <div className="my-auto">
             {/* Home Page Title with editorial personality & stitched red-thread detail */}
-            <div className="relative inline-block mb-6 select-none">
+            <div className="relative inline-block mb-1 select-none">
               <h1 className="font-display uppercase text-charcoal flex flex-col items-start">
                 <span className="flex items-center gap-4 text-2xl sm:text-3xl md:text-4xl font-light tracking-[0.28em] text-charcoal/70 mb-1">
                   <span>Mi</span>
@@ -1167,7 +1166,7 @@ export default function App() {
                 <span className="relative inline-block font-extrabold tracking-[-0.045em] text-6xl sm:text-7xl md:text-8xl lg:text-[8.5rem] leading-[0.88]">
                   Quillap<span className="text-redthread">í</span>
                   <svg
-                    className="w-full h-6 mt-2 overflow-visible pointer-events-none"
+                    className="w-full h-5 mt-1.5 overflow-visible pointer-events-none"
                     viewBox="0 0 420 24"
                     preserveAspectRatio="none"
                     aria-hidden="true"
@@ -1196,7 +1195,7 @@ export default function App() {
             </div>
             
             {/* Required subtext phrase */}
-            <p className="font-sans font-bold tracking-tight text-xl sm:text-2xl md:text-3xl lg:text-4xl text-charcoal/90 leading-tight max-w-4xl my-10">
+            <p className="font-sans font-normal tracking-tight text-xl sm:text-2xl md:text-3xl lg:text-4xl text-charcoal/85 leading-tight max-w-4xl mt-2 mb-10">
               Hay tramas que se entretejen
             </p>
             
@@ -1467,20 +1466,12 @@ export default function App() {
 
             <div className="lg:col-span-7 flex justify-center items-center">
               <div className="leaf-parallax-3 relative w-full max-w-sm aspect-[3/4] group transition-all duration-500">
-                {/* Rotated leaf mask */}
-                <div 
-                  className="w-full h-full relative overflow-hidden shadow-[10px_10px_35px_rgba(0,0,0,0.06)] border border-charcoal/5"
-                  style={{ borderRadius: "0% 100% 0% 100%", transform: "rotate(45deg) scale(0.95)" }}
-                >
+                <div className="w-full h-full relative flex items-center justify-center">
                   <img 
-                    src={leafThird} 
-                    alt="Hoja manchada con barro y arcilla representando la marca biológica" 
-                    className="w-full h-full object-cover grayscale-[5%] group-hover:scale-105 transition-transform duration-1000 ease-out"
-                    style={{ transform: "rotate(-45deg) scale(1.4)" }}
-                    referrerPolicy="no-referrer"
+                    src="/assets/aistudio/Hoja_seca_con_mensaje_manuscrito_transparent.png" 
+                    alt="Hoja seca con mensaje manuscrito sobre el origen y la huella familiar" 
+                    className="w-full h-full object-contain drop-shadow-[0_14px_28px_rgba(20,19,17,0.14)] group-hover:scale-105 transition-transform duration-1000 ease-out"
                   />
-                  
-                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/15 via-transparent to-transparent pointer-events-none" />
                 </div>
                 
                 {/* Glowing Hotspot Button positioned in center of the leaf, unrotated */}
@@ -1727,13 +1718,12 @@ export default function App() {
                 onMouseLeave={() => { setIsCursorHovered(false); setCursorLabel(null); }}
                 className="relative w-64 aspect-[3/4] p-4 bg-parchment rounded-3xl border border-charcoal/10 shadow-[10px_10px_35px_rgba(20,19,17,0.06)] hover:shadow-[15px_15px_45px_rgba(156,42,42,0.12)] transition-shadow duration-500 rotate-[-5deg] origin-center cursor-none flex flex-col group overflow-visible"
               >
-                {/* Rectangular Photo (Marta portrait representation in high fidelity) */}
-                <div className="w-full h-4/5 rounded-2xl overflow-hidden relative border border-charcoal/5 bg-charcoal/5">
+                {/* Rectangular Photo (First leaf filling the frame edge-to-edge) */}
+                <div className="w-full h-4/5 rounded-2xl overflow-hidden relative border border-charcoal/5 bg-[#d4d2ab]/50">
                   <img 
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=600&auto=format&fit=crop" 
-                    alt="Retrato de Marta" 
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover filter contrast-[1.05] grayscale-[15%] brightness-[98%]"
+                    src="/assets/aistudio/Chlorophyll_Class_Portrait_on_a_Ficus_Leaf_transparent.png" 
+                    alt="Retrato Marianne, el grupo y Uruguay" 
+                    className="w-full h-full object-cover object-center scale-[1.35]"
                   />
                   {/* Subtle noise and warm overlay */}
                   <div className="absolute inset-0 bg-ochre/5 mix-blend-multiply pointer-events-none" />
@@ -1770,7 +1760,8 @@ export default function App() {
 
                 {/* Handwritten/Typed Caption */}
                 <div className="pt-4 pb-1 flex flex-col">
-                  <span className="font-sans italic text-xs text-charcoal/70">"Bordando el sol de la tarde"</span>
+                  <span className="font-sans text-[9px] text-ochre tracking-widest font-bold uppercase">Retrato Marianne</span>
+                  <span className="font-sans italic text-xs text-charcoal/70 mt-1">"El grupo y Uruguay"</span>
                 </div>
               </motion.div>
 
@@ -1784,12 +1775,11 @@ export default function App() {
               >
                 <div className="w-full h-4/5 rounded-2xl overflow-hidden relative border border-charcoal/5 bg-charcoal/5">
                   <img 
-                    src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?q=80&w=400" 
-                    alt="Vena de Hoja Silvestre" 
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover filter brightness-[1.02] contrast-[1.03]"
+                    src="/assets/aistudio/b8d14917b9aaa358c163915015352337_1678971890812_27659cf6.jpeg" 
+                    alt="Botánica recolectada" 
+                    className="w-full h-full object-cover object-center"
                   />
-                  <div className="absolute inset-0 bg-ochre/10 mix-blend-multiply pointer-events-none" />
+                  <div className="absolute inset-0 bg-ochre/5 mix-blend-multiply pointer-events-none" />
                 </div>
 
                 {/* Stitched leaf vein overlay (Moved outside overflow-hidden photo wrapper so stitches branch outward!) */}
@@ -1811,7 +1801,8 @@ export default function App() {
                 </svg>
 
                 <div className="pt-4 pb-1 flex flex-col">
-                  <span className="font-sans italic text-xs text-charcoal/70">"Nervaduras del Río Yí"</span>
+                  <span className="font-sans text-[9px] text-ochre tracking-widest font-bold uppercase">Botánica recolectada</span>
+                  <span className="font-sans italic text-xs text-charcoal/70 mt-1">"Nervaduras del Río Yí"</span>
                 </div>
               </motion.div>
 
@@ -1823,15 +1814,10 @@ export default function App() {
                 onMouseLeave={() => { setIsCursorHovered(false); setCursorLabel(null); }}
                 className="relative w-56 aspect-[1/1] p-4 bg-parchment rounded-3xl border border-charcoal/10 shadow-[10px_10px_35px_rgba(20,19,17,0.06)] hover:shadow-[15px_15px_45px_rgba(156,42,42,0.12)] transition-shadow duration-500 rotate-[-3deg] origin-center cursor-none flex flex-col group overflow-visible"
               >
-                <div className="w-full h-[76%] rounded-2xl overflow-hidden relative border border-charcoal/5 bg-charcoal/5">
-                  <img 
-                    src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=400" 
-                    alt="Hilos en Tensión" 
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover filter contrast-[1.05] saturate-[1.1]"
-                  />
-                  <div className="absolute inset-0 bg-ochre/5 mix-blend-multiply pointer-events-none" />
-                </div>
+                <div
+                  className="w-full h-[76%] rounded-2xl overflow-hidden relative border border-dashed border-charcoal/15 bg-charcoal/[0.03]"
+                  aria-label="Espacio reservado para imagen de Hilos en tensión"
+                />
 
                 {/* Custom cross-stitches (X shape) overlay on borders (Moved outside overflow-hidden photo wrapper to stitch corners!) */}
                 <svg className="absolute top-4 left-4 w-[calc(100%-2rem)] h-[calc(76%-1rem)] pointer-events-none z-20 overflow-visible" viewBox="0 0 100 100">
@@ -1845,7 +1831,8 @@ export default function App() {
                 </svg>
 
                 <div className="pt-3 pb-1 flex flex-col">
-                  <span className="font-sans italic text-xs text-charcoal/70">"Trama de la herencia de sangre"</span>
+                  <span className="font-sans text-[9px] text-ochre tracking-widest font-bold uppercase">Hilos en tensión</span>
+                  <span className="font-sans italic text-xs text-charcoal/70 mt-0.5">"Hilos de la herencia familiar"</span>
                 </div>
               </motion.div>
 
@@ -1859,12 +1846,11 @@ export default function App() {
               >
                 <div className="w-full h-4/5 rounded-2xl overflow-hidden relative border border-charcoal/5 bg-charcoal/5">
                   <img 
-                    src="https://images.unsplash.com/photo-1500627869374-13cd993b1115?q=80&w=400" 
-                    alt="Paisaje de Sarandí del Yi" 
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover filter contrast-[1.02] grayscale-[10%]"
+                    src="/assets/aistudio/484006922_18452631874075494_7488362975210930409_n_a9541261.jpg" 
+                    alt="Paisaje de Polanco del Yí" 
+                    className="w-full h-full object-cover object-center"
                   />
-                  <div className="absolute inset-0 bg-ochre/10 mix-blend-multiply pointer-events-none" />
+                  <div className="absolute inset-0 bg-ochre/5 mix-blend-multiply pointer-events-none" />
                 </div>
 
                 {/* Stitched fluid curves simulating the river path (Moved outside overflow-hidden photo wrapper so path overflows!) */}
@@ -1891,7 +1877,8 @@ export default function App() {
                 </svg>
 
                 <div className="pt-4 pb-1 flex flex-col">
-                  <span className="font-sans italic text-xs text-charcoal/70">"Paisaje de Sarandí del Yí"</span>
+                  <span className="font-sans text-[9px] text-ochre tracking-widest font-bold uppercase">Fluido geográfico</span>
+                  <span className="font-sans italic text-xs text-charcoal/70 mt-1">"Polanco del Yí"</span>
                 </div>
               </motion.div>
 
